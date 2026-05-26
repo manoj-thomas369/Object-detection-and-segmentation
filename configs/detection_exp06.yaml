@@ -1,0 +1,51 @@
+# detection_exp06.yaml
+# -----------------------------------------------------------------------------
+# det_exp06 -- ResNet-50 + DIoU + AdamW (10 epochs ablation)
+# Change from exp02 : loss ciou >> diou
+# Loss     : Distance IoU (2020)
+#            DIoU = IoU - rho²/c²
+#            Penalises: overlap + center distance
+#            Does NOT penalise aspect ratio (unlike CIoU)
+# Goal     : Does DIoU match CIoU without aspect ratio term?
+#            If DIoU ≈ CIoU → aspect ratio term doesn't matter much
+#            If DIoU < CIoU → aspect ratio is key for Cityscapes
+# Compare  : exp06 vs exp04 (AdamW+SmoothL1) → does DIoU help?
+#            exp06 vs exp07 (AdamW+SIoU)      → DIoU vs SIoU
+#            exp06 vs exp02 (AdamW+CIoU 50ep) → ablation reference
+# Expected : Between exp04 and exp02
+# -----------------------------------------------------------------------------
+
+run_name: det_exp06_resnet50_diou_adamw_ablation
+seed: 42
+
+model:
+  backbone      : resnet50
+  num_classes   : 9
+  pretrained    : true
+  img_size      : 512
+  score_thresh  : 0.05
+  nms_thresh    : 0.45
+  max_detections: 200
+
+training:
+  epochs      : 50
+  batch_size  : 4
+  img_size    : [512, 512]
+  num_workers : 0
+  use_amp     : true
+  grad_clip   : 10.0
+  val_every   : 1
+  early_stop  : 10
+
+optimizer:
+  name         : AdamW
+  lr           : 0.0001
+  weight_decay : 0.0001
+
+scheduler:
+  name      : CosineAnnealingLR
+  T_max     : 10
+
+loss:
+  box_loss_type   : diou
+  box_loss_weight : 1.0

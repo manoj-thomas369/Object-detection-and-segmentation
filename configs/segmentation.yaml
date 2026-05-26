@@ -1,0 +1,46 @@
+# segmentation.yaml
+# -----------------------------------------------------------------------------
+# exp01 -- Baseline
+# Backbone : ResNet-18 (11M params)
+# Loss     : CrossEntropy only
+# Goal     : Establish baseline mIoU. All other experiments change exactly
+#            one thing from this config for clean comparison.
+# Expected : mIoU ~0.22-0.24 on val set
+# -----------------------------------------------------------------------------
+
+run_name : exp01_resnet18_ce_baseline
+seed     : 42
+
+model:
+  name          : DeepLabV3Plus
+  backbone      : resnet18
+  num_classes   : 19
+  pretrained    : true
+  output_stride : 16
+
+training:
+  epochs      : 50
+  batch_size  : 4
+  img_size    : [256, 256]
+  num_workers : 0
+  use_amp     : true
+  grad_clip   : 35.0
+  val_every   : 1
+  early_stop  : 15
+
+optimizer:
+  name         : AdamW
+  lr           : 0.0001
+  weight_decay : 0.0001
+
+scheduler:
+  name  : PolynomialLR
+  power : 0.9
+
+loss:
+  use_focal         : false
+  focal_gamma       : 2.0
+  use_dice          : false
+  dice_weight       : 0.5
+  label_smoothing   : 0.0
+  use_class_weights : false

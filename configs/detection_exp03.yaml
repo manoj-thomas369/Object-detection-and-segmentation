@@ -1,0 +1,47 @@
+# detection_exp03.yaml
+# -----------------------------------------------------------------------------
+# det_exp03 -- ResNet-50 + CIoU + SGD (10 epochs ablation)
+# Change from exp01 : loss smooth_l1 >> ciou
+#                     epochs 50 >> 10
+# Goal     : Does CIoU ALONE improve over Smooth L1?
+#            SGD kept same as exp01 -- only loss changes
+#            10 epochs enough to see if loss makes a difference early
+# Compare  : exp01 vs exp03 -- loss impact only (SGD constant)
+# Expected : If mAP > exp01 at 10 epochs → CIoU helps
+# -----------------------------------------------------------------------------
+
+run_name: det_exp03_resnet50_ciou_sgd_ablation
+seed: 42
+
+model:
+  backbone      : resnet50
+  num_classes   : 9
+  pretrained    : true
+  img_size      : 512
+  score_thresh  : 0.05
+  nms_thresh    : 0.45
+  max_detections: 200
+
+training:
+  epochs      : 10
+  batch_size  : 4
+  img_size    : [512, 512]
+  num_workers : 0
+  use_amp     : true
+  grad_clip   : 10.0
+  val_every   : 1
+  early_stop  : 10
+
+optimizer:
+  name         : SGD
+  lr           : 0.01
+  momentum     : 0.9
+  weight_decay : 0.0005
+
+scheduler:
+  name      : OneCycleLR
+  pct_start : 0.1
+
+loss:
+  box_loss_type   : ciou
+  box_loss_weight : 1.0

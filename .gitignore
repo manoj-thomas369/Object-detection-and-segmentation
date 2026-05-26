@@ -1,0 +1,26 @@
+@"
+# Datasets (too large)
+data/
+
+# Checkpoints and logs (too large)
+experiments/
+
+# ONNX models (too large)
+onnx/models/
+
+# Python
+__pycache__/
+*.pyc
+*.pth
+*.onnx
+
+# Virtual environment
+autoper312/
+
+# Kaggle cache
+.cache/
+
+# OS
+.DS_Store
+Thumbs.db
+"@ | Out-File -Encoding utf8 .gitignore

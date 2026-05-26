@@ -1,0 +1,51 @@
+# exp06_class_weights.yaml
+# -----------------------------------------------------------------------------
+# exp06 -- CE + Inverse Frequency Class Weights
+# Change from exp01 : use_class_weights false >> true
+# Goal     : Weight each class inversely by its pixel frequency in training.
+#            From EDA: road=33.2% (weight=0.002), train=0.005% (weight=16.15)
+#            This forces CE loss to pay equal attention to rare classes.
+#            Different from Dice -- class weights are fixed and pre-computed,
+#            while Dice adapts dynamically based on prediction quality.
+# Requires : Run scripts/compute_class_weights.py first to generate
+#            experiments/class_weights.pt from EDA pixel_counts.json.
+# Expected : Strong rare class improvement. May hurt dominant class mIoU
+#            slightly as road/building get less gradient attention.
+# -----------------------------------------------------------------------------
+
+run_name : exp06_resnet18_ce_classweights
+seed     : 42
+
+model:
+  name          : DeepLabV3Plus
+  backbone      : resnet18
+  num_classes   : 19
+  pretrained    : true
+  output_stride : 16
+
+training:
+  epochs      : 50
+  batch_size  : 4
+  img_size    : [256, 256]
+  num_workers : 0
+  use_amp     : true
+  grad_clip   : 35.0
+  val_every   : 1
+  early_stop  : 15
+
+optimizer:
+  name         : AdamW
+  lr           : 0.0001
+  weight_decay : 0.0001
+
+scheduler:
+  name  : PolynomialLR
+  power : 0.9
+
+loss:
+  use_focal         : false
+  focal_gamma       : 2.0
+  use_dice          : false
+  dice_weight       : 0.5
+  label_smoothing   : 0.0
+  use_class_weights : true    # changed from exp01 -- needs class_weights.pt

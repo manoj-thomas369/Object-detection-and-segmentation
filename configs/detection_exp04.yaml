@@ -1,0 +1,46 @@
+# detection_exp04.yaml
+# -----------------------------------------------------------------------------
+# det_exp04 -- ResNet-50 + Smooth L1 + AdamW (10 epochs ablation)
+# Change from exp01 : optimizer SGD >> AdamW
+#                     epochs 50 >> 10
+# Goal     : Does AdamW ALONE improve over SGD?
+#            Loss kept same as exp01 (Smooth L1) -- only optimizer changes
+#            10 epochs enough to see if optimizer makes a difference early
+# Compare  : exp01 vs exp04 -- optimizer impact only (loss constant)
+# Expected : If mAP > exp01 at 10 epochs → AdamW helps on this dataset
+# -----------------------------------------------------------------------------
+
+run_name: det_exp04_resnet50_smoothl1_adamw_ablation
+seed: 42
+
+model:
+  backbone      : resnet50
+  num_classes   : 9
+  pretrained    : true
+  img_size      : 512
+  score_thresh  : 0.05
+  nms_thresh    : 0.45
+  max_detections: 200
+
+training:
+  epochs      : 10
+  batch_size  : 4
+  img_size    : [512, 512]
+  num_workers : 0
+  use_amp     : true
+  grad_clip   : 10.0
+  val_every   : 1
+  early_stop  : 10
+
+optimizer:
+  name         : AdamW
+  lr           : 0.0001
+  weight_decay : 0.0001
+
+scheduler:
+  name      : CosineAnnealingLR
+  T_max     : 10
+
+loss:
+  box_loss_type   : smooth_l1
+  box_loss_weight : 1.0

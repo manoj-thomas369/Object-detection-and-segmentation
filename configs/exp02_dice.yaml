@@ -1,0 +1,93 @@
+# exp02_dice.yaml
+# -----------------------------------------------------------------------------
+# exp02 -- CE + Dice Loss
+# Change from exp01 : # exp02_dice.yaml
+# -----------------------------------------------------------------------------
+# exp02 -- CE + Dice Loss
+# Change from exp01 : use_dice false >> true (dice_weight=0.5)
+# Goal     : Dice loss weights all 19 classes equally regardless of pixel
+#            count. exp01 showed road=0.81 but bicycle/rider/bus=0.00.
+#            Dice should improve rare class mIoU at the cost of slightly
+#            lower dominant class mIoU. Total = CE + 0.5 * Dice.
+# Expected : Rare class mIoU improves. Overall mIoU stays similar or better.
+# -----------------------------------------------------------------------------
+
+run_name : exp02_resnet18_ce_dice
+seed     : 42
+
+model:
+  name          : DeepLabV3Plus
+  backbone      : resnet18
+  num_classes   : 19
+  pretrained    : true
+  output_stride : 16
+
+training:
+  epochs      : 50
+  batch_size  : 4
+  img_size    : [256, 256]
+  num_workers : 0
+  use_amp     : true
+  grad_clip   : 35.0
+  val_every   : 1
+  early_stop  : 15
+
+optimizer:
+  name         : AdamW
+  lr           : 0.0001
+  weight_decay : 0.0001
+
+scheduler:
+  name  : PolynomialLR
+  power : 0.9
+
+loss:
+  use_focal         : false
+  focal_gamma       : 2.0
+  use_dice          : true    # changed from exp01
+  dice_weight       : 0.5
+  label_smoothing   : 0.0
+  use_class_weights : falseuse_dice false >> true (dice_weight=0.5)
+# Goal     : Dice loss weights all 19 classes equally regardless of pixel
+#            count. exp01 showed road=0.81 but bicycle/rider/bus=0.00.
+#            Dice should improve rare class mIoU at the cost of slightly
+#            lower dominant class mIoU. Total = CE + 0.5 * Dice.
+# Expected : Rare class mIoU improves. Overall mIoU stays similar or better.
+# -----------------------------------------------------------------------------
+
+run_name : exp02_resnet18_ce_dice
+seed     : 42
+
+model:
+  name          : DeepLabV3Plus
+  backbone      : resnet18
+  num_classes   : 19
+  pretrained    : true
+  output_stride : 16
+
+training:
+  epochs      : 50
+  batch_size  : 4
+  img_size    : [256, 256]
+  num_workers : 0
+  use_amp     : true
+  grad_clip   : 35.0
+  val_every   : 1
+  early_stop  : 15
+
+optimizer:
+  name         : AdamW
+  lr           : 0.0001
+  weight_decay : 0.0001
+
+scheduler:
+  name  : PolynomialLR
+  power : 0.9
+
+loss:
+  use_focal         : false
+  focal_gamma       : 2.0
+  use_dice          : true    # changed from exp01
+  dice_weight       : 0.5
+  label_smoothing   : 0.0
+  use_class_weights : false

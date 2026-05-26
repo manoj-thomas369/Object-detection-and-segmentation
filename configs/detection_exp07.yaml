@@ -1,0 +1,51 @@
+# detection_exp07.yaml
+# -----------------------------------------------------------------------------
+# det_exp07 -- ResNet-50 + SIoU + AdamW (10 epochs ablation)
+# Change from exp02 : loss ciou >> siou
+# Loss     : Shape IoU (2023) — newest IoU loss
+#            Adds angle cost + shape cost on top of DIoU
+#            angle cost: penalises angle between box vectors
+#            shape cost: penalises width/height ratio difference
+#            Used in newer YOLO variants
+# Goal     : Does SIoU (2023) outperform CIoU (2020) on Cityscapes?
+#            SIoU is newer but less proven than CIoU
+#            Cityscapes varied aspect ratios could benefit from shape cost
+# Compare  : exp07 vs exp06 (DIoU)   → does angle/shape term help?
+#            exp07 vs exp02 (CIoU 50ep) → ablation reference
+# Expected : Similar to or slightly below CIoU at 10 epochs
+# -----------------------------------------------------------------------------
+
+run_name: det_exp07_resnet50_siou_adamw_ablation
+seed: 42
+
+model:
+  backbone      : resnet50
+  num_classes   : 9
+  pretrained    : true
+  img_size      : 512
+  score_thresh  : 0.05
+  nms_thresh    : 0.45
+  max_detections: 200
+
+training:
+  epochs      : 50
+  batch_size  : 4
+  img_size    : [512, 512]
+  num_workers : 0
+  use_amp     : true
+  grad_clip   : 10.0
+  val_every   : 1
+  early_stop  : 10
+
+optimizer:
+  name         : AdamW
+  lr           : 0.0001
+  weight_decay : 0.0001
+
+scheduler:
+  name      : CosineAnnealingLR
+  T_max     : 10
+
+loss:
+  box_loss_type   : siou
+  box_loss_weight : 1.0

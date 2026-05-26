@@ -1,0 +1,51 @@
+# exp07_resnet34_dice.yaml
+# -----------------------------------------------------------------------------
+# exp07 -- ResNet-34 + CE + Dice + Label Smoothing
+# Change from exp01 : backbone resnet18 >> resnet34 (21M vs 11M params)
+#                     use_dice false >> true
+#                     label_smoothing 0.0 >> 0.1
+# Goal     : Combine the best performing loss config from exp02/04 with a
+#            deeper backbone. ResNet-34 uses the same BasicBlock as ResNet-18
+#            but with more blocks per stage [3,4,6,3] vs [2,2,2,2].
+#            Richer feature representations at the cost of more compute.
+#            Dice + label smoothing addresses both rare class imbalance
+#            and overfitting simultaneously.
+# Expected : Best overall mIoU. Run this last after identifying best loss.
+# -----------------------------------------------------------------------------
+
+run_name : exp07_resnet34_ce_dice
+seed     : 42
+
+model:
+  name          : DeepLabV3Plus
+  backbone      : resnet34       # changed from exp01
+  num_classes   : 19
+  pretrained    : true
+  output_stride : 16
+
+training:
+  epochs      : 50
+  batch_size  : 4
+  img_size    : [256, 256]
+  num_workers : 0
+  use_amp     : true
+  grad_clip   : 35.0
+  val_every   : 1
+  early_stop  : 15
+
+optimizer:
+  name         : AdamW
+  lr           : 0.0001
+  weight_decay : 0.0001
+
+scheduler:
+  name  : PolynomialLR
+  power : 0.9
+
+loss:
+  use_focal         : false
+  focal_gamma       : 2.0
+  use_dice          : true    # changed from exp01
+  dice_weight       : 0.5
+  label_smoothing   : 0.1    # changed from exp01
+  use_class_weights : false

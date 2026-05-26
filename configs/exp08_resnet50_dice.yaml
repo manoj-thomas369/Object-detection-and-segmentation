@@ -1,0 +1,56 @@
+# exp08_resnet50_dice.yaml
+# -----------------------------------------------------------------------------
+# exp08 -- ResNet-50 + CE + Dice + Label Smoothing
+# Change from exp07: backbone resnet34 >> resnet50 (25M vs 21M params)
+# Goal: Does the Bottleneck architecture of ResNet-50 improve over ResNet-34?
+#
+# ResNet-50 vs ResNet-34 key difference:
+#   ResNet-34 uses BasicBlock    [3,4,6,3]  -- two 3x3 convs per block
+#   ResNet-50 uses Bottleneck    [3,4,6,3]  -- 1x1 + 3x3 + 1x1 per block
+#   ResNet-50 high_level_channels = 2048 (vs 512 for ResNet-34)
+#   ResNet-50 low_level_channels  = 256  (vs 64  for ResNet-34)
+#
+# Note: ResNet-50 requires segmentation_head.py to handle 2048 input channels
+# in ASPP. The head already reads channels dynamically from backbone attributes
+# so no code changes needed.
+#
+# Expected: Best mIoU so far. Richer features from Bottleneck blocks.
+#           Slightly slower training (~1.5x vs ResNet-34).
+# -----------------------------------------------------------------------------
+
+run_name: exp08_resnet50_ce_dice
+seed: 42
+
+model:
+  name: DeepLabV3Plus
+  backbone: resnet50
+  num_classes: 19
+  pretrained: true
+  output_stride: 16
+
+training:
+  epochs: 50
+  batch_size: 4
+  img_size: [256, 256]
+  num_workers: 0
+  use_amp: true
+  grad_clip: 35.0
+  val_every: 1
+  early_stop: 15
+
+optimizer:
+  name: AdamW
+  lr: 0.0001
+  weight_decay: 0.0001
+
+scheduler:
+  name: PolynomialLR
+  power: 0.9
+
+loss:
+  use_focal: false
+  focal_gamma: 2.0
+  use_dice: true
+  dice_weight: 0.5
+  label_smoothing: 0.1
+  use_class_weights: false

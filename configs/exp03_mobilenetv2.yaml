@@ -1,0 +1,49 @@
+# exp03_mobilenetv2.yaml
+# -----------------------------------------------------------------------------
+# exp03 -- MobileNetV2 Backbone
+# Change from exp01 : backbone resnet18 >> mobilenet_v2 (3.4M vs 11M params)
+# Goal     : Can a 3x lighter backbone match ResNet-18 mIoU?
+#            Speed vs accuracy tradeoff analysis.
+#            MobileNetV2 naturally operates at output_stride=16 with no
+#            architectural changes -- works directly with DeepLabV3+ head.
+# Note     : Slightly higher head LR (0.0002). MobileNetV2 features are
+#            shallower than ResNet -- head needs to adapt faster.
+# Expected : Lower mIoU than ResNet-18 but faster inference.
+# -----------------------------------------------------------------------------
+
+run_name : exp03_mobilenetv2_ce_baseline
+seed     : 42
+
+model:
+  name          : DeepLabV3Plus
+  backbone      : mobilenet_v2   # changed from exp01
+  num_classes   : 19
+  pretrained    : true
+  output_stride : 16
+
+training:
+  epochs      : 50
+  batch_size  : 4
+  img_size    : [256, 256]
+  num_workers : 0
+  use_amp     : true
+  grad_clip   : 35.0
+  val_every   : 1
+  early_stop  : 15
+
+optimizer:
+  name         : AdamW
+  lr           : 0.0002          # slightly higher for MobileNetV2
+  weight_decay : 0.0001
+
+scheduler:
+  name  : PolynomialLR
+  power : 0.9
+
+loss:
+  use_focal         : false
+  focal_gamma       : 2.0
+  use_dice          : false
+  dice_weight       : 0.5
+  label_smoothing   : 0.0
+  use_class_weights : false

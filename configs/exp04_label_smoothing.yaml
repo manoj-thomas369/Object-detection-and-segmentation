@@ -1,0 +1,50 @@
+# exp04_label_smoothing.yaml
+# -----------------------------------------------------------------------------
+# exp04 -- CE + Label Smoothing
+# Change from exp01 : label_smoothing 0.0 >> 0.1
+# Goal     : Label smoothing prevents the model from becoming overconfident.
+#            Instead of pushing correct class probability to 1.0, it targets
+#            (1 - 0.1) = 0.9. This acts as a regulariser -- especially useful
+#            on our small 248-image subset where overfitting is severe.
+#            exp01 showed train_loss=0.26 vs val_loss=0.90 (3.5x gap).
+#            Label smoothing should reduce this gap.
+# Expected : +0.5-1% mIoU, lower train/val loss gap, better generalisation
+#            to Lindau test set (different city from Hamburg training).
+# -----------------------------------------------------------------------------
+
+run_name : exp04_resnet18_ce_labelsmooth
+seed     : 42
+
+model:
+  name          : DeepLabV3Plus
+  backbone      : resnet18
+  num_classes   : 19
+  pretrained    : true
+  output_stride : 16
+
+training:
+  epochs      : 50
+  batch_size  : 4
+  img_size    : [256, 256]
+  num_workers : 0
+  use_amp     : true
+  grad_clip   : 35.0
+  val_every   : 1
+  early_stop  : 15
+
+optimizer:
+  name         : AdamW
+  lr           : 0.0001
+  weight_decay : 0.0001
+
+scheduler:
+  name  : PolynomialLR
+  power : 0.9
+
+loss:
+  use_focal         : false
+  focal_gamma       : 2.0
+  use_dice          : false
+  dice_weight       : 0.5
+  label_smoothing   : 0.1    # changed from exp01
+  use_class_weights : false

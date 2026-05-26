@@ -1,0 +1,48 @@
+# detection_exp02.yaml
+# -----------------------------------------------------------------------------
+# det_exp02 -- ResNet-50 + SSD + CIoU + AdamW
+# Backbone  : ResNet-50 (25M params) -- same as exp01
+# Loss      : CIoU -- best IoU loss for varied aspect ratios
+# Optimizer : AdamW -- adaptive lr, good for fine-tuning pretrained backbone
+# Change    : exp01 uses SGD + Smooth L1
+#             exp02 uses AdamW + CIoU -- best combo
+# Goal      : Does CIoU + AdamW outperform Smooth L1 + SGD on ResNet-50?
+# Compare   : exp01 vs exp02 -- SGD+SmoothL1 vs AdamW+CIoU
+#             exp02 vs exp04 -- ResNet-50 vs MobileNetV2 (same combo)
+# Expected  : Higher mAP than exp01, faster convergence
+# -----------------------------------------------------------------------------
+
+run_name: det_exp02_resnet50_ssd_ciou_adamw
+seed: 42
+
+model:
+  backbone      : resnet50
+  num_classes   : 9
+  pretrained    : true
+  img_size      : 512
+  score_thresh  : 0.05
+  nms_thresh    : 0.45
+  max_detections: 200
+
+training:
+  epochs      : 50
+  batch_size  : 4
+  img_size    : [512, 512]
+  num_workers : 0
+  use_amp     : true
+  grad_clip   : 10.0
+  val_every   : 1
+  early_stop  : 15
+
+optimizer:
+  name         : AdamW
+  lr           : 0.0001
+  weight_decay : 0.0001
+
+scheduler:
+  name      : CosineAnnealingLR
+  T_max     : 50
+
+loss:
+  box_loss_type   : ciou
+  box_loss_weight : 1.0

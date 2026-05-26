@@ -1,0 +1,49 @@
+# detection_exp01.yaml
+# -----------------------------------------------------------------------------
+# det_exp01 -- ResNet-50 + SSD + Smooth L1
+# Backbone : ResNet-50 (25M params) -- best accuracy backbone
+# Loss     : Smooth L1 -- original SSD loss, coordinate distance
+#            measures |x1_pred - x1_true| + |y1_pred - y1_true| + ...
+#            treats each coordinate independently
+#            does not directly optimise box overlap
+# Goal     : Baseline SSD with ResNet-50. Establish mAP floor.
+#            Standard loss used in original SSD paper (Liu et al. 2016)
+# Compare  : exp01 vs exp02 -- does CIoU help ResNet-50?
+# Expected : mAP ~0.10-0.20 on full Cityscapes 2975 images
+# -----------------------------------------------------------------------------
+
+run_name: det_exp01_resnet50_ssd_smoothl1
+seed: 42
+
+model:
+  backbone      : resnet50
+  num_classes   : 9          # 8 thing classes + 1 background
+  pretrained    : true
+  img_size      : 512
+  score_thresh  : 0.05
+  nms_thresh    : 0.45
+  max_detections: 200
+
+training:
+  epochs      : 50
+  batch_size  : 4
+  img_size    : [512, 512]
+  num_workers : 0
+  use_amp     : true
+  grad_clip   : 10.0
+  val_every   : 1
+  early_stop  : 15
+
+optimizer:
+  name         : SGD
+  lr           : 0.01
+  momentum     : 0.9
+  weight_decay : 0.0005
+
+scheduler:
+  name      : OneCycleLR
+  pct_start : 0.1
+
+loss:
+  box_loss_type   : smooth_l1
+  box_loss_weight : 1.0

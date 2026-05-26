@@ -1,0 +1,48 @@
+# detection_exp05.yaml
+# -----------------------------------------------------------------------------
+# det_exp05 -- MobileNetV2 + CIoU + AdamW (50 epochs)
+# Backbone  : MobileNetV2 (5.1M params) -- lightweight, edge-ready
+# Loss      : CIoU -- best loss from ablation
+# Optimizer : AdamW -- best optimizer from ablation
+# Goal      : Best lightweight detector for edge deployment
+#             Uses best combo found from exp01-04 ablation study
+#             If mAP close to exp02 (ResNet-50) at 5.1M vs 28.9M params
+#             MobileNetV2 is the production choice
+# Compare   : exp02 vs exp05 -- ResNet-50 vs MobileNetV2 (same best combo)
+# Expected  : Lower mAP than ResNet-50 but real-time capable on edge
+# -----------------------------------------------------------------------------
+
+run_name: det_exp05_mobilenetv2_ciou_adamw
+seed: 42
+
+model:
+  backbone      : mobilenet_v2
+  num_classes   : 9
+  pretrained    : true
+  img_size      : 512
+  score_thresh  : 0.05
+  nms_thresh    : 0.45
+  max_detections: 200
+
+training:
+  epochs      : 50
+  batch_size  : 4
+  img_size    : [512, 512]
+  num_workers : 0
+  use_amp     : true
+  grad_clip   : 10.0
+  val_every   : 1
+  early_stop  : 15
+
+optimizer:
+  name         : AdamW
+  lr           : 0.0001
+  weight_decay : 0.0001
+
+scheduler:
+  name      : CosineAnnealingLR
+  T_max     : 50
+
+loss:
+  box_loss_type   : ciou
+  box_loss_weight : 1.0
